@@ -282,3 +282,8 @@ ZeroFPR(;
     display,
     kwargs...,
 )
+
+get_assumptions(::Type{<:ZeroFPRIteration}) = (
+    OperatorTerm(:f => (is_smooth,), :A => (is_linear,)),
+    SimpleTerm(:g => (is_proximable, is_convex)),
+)
