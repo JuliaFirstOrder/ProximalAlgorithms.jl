@@ -143,4 +143,19 @@ include("algorithms/panocplus.jl")
 include("algorithms/adapgm.jl")
 include("algorithms/adapdm.jl")
 
+get_algorithms() = [
+    SFISTA(),
+    FastForwardBackward(),
+    ZeroFPR(),
+    PANOCplus(),
+    DavisYin(),
+    VuCondat(),
+    DouglasRachford(),
+    DRLS(),
+    ChambollePock(),
+    LiLin(),
+    PANOC(),
+    ForwardBackward(),
+]
+
 end # module
