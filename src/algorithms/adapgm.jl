@@ -115,8 +115,8 @@ default_stopping_criterion(
     state::AdaptiveProximalGradientState,
 ) = norm(state.res, Inf) / state.gamma <= tol
 default_solution(::AdaptiveProximalGradientIteration, state::AdaptiveProximalGradientState) = state.z
-default_display(it, ::AdaptiveProximalGradientIteration, state::AdaptiveProximalGradientState) =
-    @printf("%5d | %.3e | %.3e\n", it, state.gamma, norm(state.res, Inf) / state.gamma)
+default_iteration_summary(it, ::AdaptiveProximalGradientIteration, state::AdaptiveProximalGradientState) =
+    ("" => it, "γ" => state.gamma, "‖x - z‖/γ" => norm(state.res, Inf) / state.gamma)
 
 """
     AdaptiveProximalGradient(; <keyword-arguments>)
@@ -141,30 +141,37 @@ See also: [`AdaptiveProximalGradientIteration`](@ref), [`IterativeAlgorithm`](@r
 - `solution::Function`: solution mapping, `solution(::T, state)` should return the identified solution
 - `verbose::Bool=false`: whether the algorithm state should be displayed
 - `freq::Int=100`: every how many iterations to display the algorithm state
-- `display::Function`: display function, `display(::Int, ::T, state)` should display a summary of the iteration state
+- `summary::Function=default_iteration_summary`: function to generate iteration summaries, `summary(::Int, iter::T, state)` should return a summary of the iteration state
+- `display::Function=default_display`: display function, `display(::Int, ::T, state)` should display a summary of the iteration state
 - `kwargs...`: additional keyword arguments to pass on to the `AdaptiveProximalGradientIteration` constructor upon call
 
 # References
 1. Latafat, Themelis, Stella, Patrinos, "Adaptive proximal algorithms for convex optimization under local Lipschitz continuity of the gradient" (2025).
 """
 AdaptiveProximalGradient(;
-    maxit=10_000,
-    tol=1e-8,
-    stop=(iter, state) -> default_stopping_criterion(tol, iter, state),
-    solution=default_solution,
-    verbose=false,
-    freq=100,
-    display=default_display,
+    maxit = nothing,
+    tol = nothing,
+    stop = nothing,
+    solution = default_solution,
+    verbose = false,
+    freq = 100,
+    summary = default_iteration_summary,
+    display = default_display,
     kwargs...,
 ) = IterativeAlgorithm(
     AdaptiveProximalGradientIteration;
-    maxit,
-    stop,
+    termination_parameters(maxit, tol, stop; default_maxit = 10_000, default_tol = 1e-8)...,
     solution,
     verbose,
     freq,
+    summary,
     display,
     kwargs...,
+)
+
+get_assumptions(::Type{<:AdaptiveProximalGradientIteration}) = AssumptionGroup(
+    SimpleTerm(:f => (is_locally_smooth, is_convex)),
+    SimpleTerm(:g => (is_proximable, is_convex))
 )
 
 # Aliases
