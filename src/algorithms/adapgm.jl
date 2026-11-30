@@ -1,11 +1,6 @@
 # Latafat, Themelis, Stella, Patrinos, "Adaptive proximal algorithms for convex optimization
 # under local Lipschitz continuity of the gradient," Mathematical Programming, vol. 213, pp. 433–471 (2025).
 
-using Base.Iterators
-using ProximalAlgorithms.IterationTools
-using ProximalCore: Zero
-using LinearAlgebra
-using Printf
 
 """
     AdaptiveProximalGradientIteration(; <keyword-arguments>)

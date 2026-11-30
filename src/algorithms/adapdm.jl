@@ -2,11 +2,6 @@
 # for convex optimization under local Lipschitz continuity of the gradient",
 # Mathematical Programming, vol. 213, pp. 433-471 (2025).
 
-using Base.Iterators
-using ProximalAlgorithms.IterationTools
-using ProximalCore: Zero, convex_conjugate
-using LinearAlgebra
-using Printf
 
 # TODO implement AdaPDMplus (Algorithm 3.2 of [1])
 
