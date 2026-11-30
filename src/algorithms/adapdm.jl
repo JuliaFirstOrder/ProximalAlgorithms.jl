@@ -2,11 +2,6 @@
 # for convex optimization under local Lipschitz continuity of the gradient",
 # Mathematical Programming, vol. 213, pp. 433-471 (2025).
 
-using Base.Iterators
-using ProximalAlgorithms.IterationTools
-using ProximalCore: Zero, convex_conjugate
-using LinearAlgebra
-using Printf
 
 # TODO implement AdaPDMplus (Algorithm 3.2 of [1])
 
@@ -203,8 +198,8 @@ end
 default_stopping_criterion(tol, ::AdaptivePrimalDualIteration, state::AdaptivePrimalDualState) =
     sqrt(norm(state.FPR_x)^2 + norm(state.FPR_y)^2) <= tol
 default_solution(::AdaptivePrimalDualIteration, state::AdaptivePrimalDualState) = (state.x, state.ybar)
-default_display(it, ::AdaptivePrimalDualIteration, state::AdaptivePrimalDualState) =
-    @printf("%6d | %7.4e %7.4e\n", it, norm(state.FPR_x), norm(state.FPR_y))
+default_iteration_summary(it, ::AdaptivePrimalDualIteration, state::AdaptivePrimalDualState) =
+    ("" => it, "‖FPR x‖" => norm(state.FPR_x), "‖FPR y‖" => norm(state.FPR_y))
 
 """
     AdaptivePrimalDual(; <keyword-arguments>)
@@ -230,30 +225,38 @@ See also: [`AdaptivePrimalDualIteration`](@ref), [`IterativeAlgorithm`](@ref).
 - `solution::Function`: solution mapping, `solution(::T, state)` should return the identified solution
 - `verbose::Bool=false`: whether the algorithm state should be displayed
 - `freq::Int=100`: every how many iterations to display the algorithm state
-- `display::Function`: display function, `display(::Int, ::T, state)` should display a summary of the iteration state
+- `summary::Function=default_iteration_summary`: function to generate iteration summaries, `summary(::Int, iter::T, state)` should return a summary of the iteration state
+- `display::Function=default_display`: display function, `display(::Int, ::T, state)` should display a summary of the iteration state
 - `kwargs...`: additional keyword arguments to pass on to the `AdaptivePrimalDualIteration` constructor upon call
 
 # References
 1. Latafat, Themelis, Stella, Patrinos, "Adaptive proximal algorithms for convex optimization under local Lipschitz continuity of the gradient", Mathematical Programming, vol. 213, pp. 433-471 (2025).
 """
 AdaptivePrimalDual(;
-    maxit=10_000,
-    tol=1e-5,
-    stop=(iter, state) -> default_stopping_criterion(tol, iter, state),
-    solution=default_solution,
-    verbose=false,
-    freq=100,
-    display=default_display,
+    maxit = nothing,
+    tol = nothing,
+    stop = nothing,
+    solution = default_solution,
+    verbose = false,
+    freq = 100,
+    summary = default_iteration_summary,
+    display = default_display,
     kwargs...,
 ) = IterativeAlgorithm(
     AdaptivePrimalDualIteration;
-    maxit,
-    stop,
+    termination_parameters(maxit, tol, stop; default_maxit = 10_000, default_tol = 1e-5)...,
     solution,
     verbose,
     freq,
+    summary,
     display,
     kwargs...,
+)
+
+get_assumptions(::Type{<:AdaptivePrimalDualIteration}) = AssumptionGroup(
+    SimpleTerm(:f => (is_locally_smooth, is_convex)),
+    SimpleTerm(:g => (is_proximable, is_convex)),
+    OperatorTerm(:h => (is_proximable, is_convex), :L => (is_linear,))
 )
 
 
